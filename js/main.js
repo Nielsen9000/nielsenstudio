@@ -5,7 +5,9 @@
    and exports an init() that is safe to call once on a ready DOM.
    ========================================================================== */
 
+import { initPreloader } from "./preloader.js";
 import { initAnimations } from "./animations.js";
+import { initCaseFilm } from "./casefilm.js";
 import { initHero3D } from "./hero3d.js";
 import { initMagnetic } from "./magnetic.js";
 import { initContact } from "./contact.js";
@@ -29,6 +31,11 @@ function boot() {
     root.classList.add("is-ready");
   }
 
+  /* The entrance curtain. Resolves immediately for reduced-motion / no-JS; for
+     everyone else it lifts after its count, and the hero intro awaits it so the
+     headline builds as the hero slides into view. */
+  const introReady = initPreloader({ reducedMotion: prefersReducedMotion });
+
   /* Each init is defensive: it no-ops if its target isn't on the page or if
      its dependency (GSAP / Three.js) failed to load from the CDN.            */
   initMediaFallback(); // independent of motion — always run
@@ -36,7 +43,8 @@ function boot() {
   initLightbox(); // click a document cover to enlarge it (motion-independent)
   initNav(); // scroll-spy: highlight the current section's nav link
   initHeader(); // frosted-glass header once the page scrolls past the top
-  initAnimations({ reducedMotion: prefersReducedMotion });
+  initAnimations({ reducedMotion: prefersReducedMotion, introReady });
+  initCaseFilm({ reducedMotion: prefersReducedMotion }); // pinned NAS case film
   initHero3D({ reducedMotion: prefersReducedMotion });
   initMagnetic({ reducedMotion: prefersReducedMotion });
   initContact();

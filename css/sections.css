@@ -620,14 +620,39 @@ html.is-ready .brand-dot {
 .intro__overlay {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3; /* above the warm wash (2) so centred copy stays legible */
+  /* Lighter than before so the smoke itself reads brighter and less dull —
+     still dimmed enough in the centre to keep the copy crisp. */
   background: radial-gradient(
     78% 90% at 50% 48%,
-    rgba(13, 13, 15, 0.6) 0%,
-    rgba(13, 13, 15, 0.32) 42%,
-    rgba(13, 13, 15, 0.06) 76%,
+    rgba(13, 13, 15, 0.46) 0%,
+    rgba(13, 13, 15, 0.24) 42%,
+    rgba(13, 13, 15, 0.04) 76%,
     rgba(13, 13, 15, 0) 100%
   );
+}
+
+/* Burnt-orange glow screened over the smoke, concentrated where it rises from
+   the bottom corners — adds warm light so the accent pops instead of reading
+   grey. screen blend = adds luminance only, never darkens. */
+.intro__warm {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(
+      80% 70% at 18% 102%,
+      rgba(200, 100, 60, 0.5) 0%,
+      rgba(200, 100, 60, 0.14) 38%,
+      transparent 70%
+    ),
+    radial-gradient(
+      80% 70% at 82% 102%,
+      rgba(200, 100, 60, 0.5) 0%,
+      rgba(200, 100, 60, 0.14) 38%,
+      transparent 70%
+    );
 }
 
 /* Top fade-to-dark — mirror of the hero's bottom fade. The Studio smoke starts
@@ -1045,28 +1070,6 @@ html.is-ready .brand-dot {
   transform: translateX(4px);
 }
 
-/* Status marker — same mono treatment + placement as the live-site link, for a
-   case whose site isn't on its real URL yet. Muted label, orange signal dot. */
-.case__status {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2xs);
-  align-self: flex-start;
-  margin-top: var(--space-m);
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: var(--tracking-label);
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.case__status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background-color: var(--accent);
-}
-
 /* Cover image — wide, sets up the case. */
 .case__cover {
   margin-top: var(--space-l);
@@ -1099,6 +1102,33 @@ html.is-ready .brand-dot {
   .case__cover-video {
     display: none;
   }
+}
+
+/* Case breakdown — the substance beneath the NAS case film. Two parts
+   (web · print) side by side: the film carries the visuals, this carries the
+   words, facts and live link, so nothing is shown twice. Stacks on mobile. */
+.case__breakdown {
+  margin-top: var(--space-2xl);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-2xl);
+}
+
+@media (min-width: 48rem) {
+  .case__breakdown {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-3xl);
+  }
+}
+
+.case__brk-col {
+  display: flex;
+  flex-direction: column;
+}
+
+.case__brk-lead {
+  max-width: 46ch;
+  line-height: var(--leading-normal);
 }
 
 /* Zig-zag rows: image one side, text the other; alternate via --reverse. */
@@ -2081,4 +2111,279 @@ html.is-ready .brand-dot {
 .site-footer__meta {
   font-size: var(--step--1);
   color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Entrance curtain (preloader)
+   Rendered ONLY with html.intro (JS + motion allowed, armed in <head> before
+   first paint). It counts 0→100, then .is-leaving lifts the panel up and fades
+   it. display:none without .intro, so reduced-motion / no-JS visitors never see
+   a stuck overlay. Driven by preloader.js (rAF, not GSAP) so it's robust.
+   ========================================================================== */
+
+.preloader {
+  display: none;
+}
+
+html.intro .preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999; /* above the fixed header and any overlay during load */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-l);
+  background-color: var(--bg);
+  /* Curtain lift — the whole panel rises and fades. transform/opacity only. */
+  transform: translateY(0);
+  transition: transform 0.9s var(--ease-out), opacity 0.9s var(--ease-out);
+  will-change: transform;
+}
+
+html.intro .preloader.is-leaving {
+  transform: translateY(-100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.preloader__inner {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-m);
+  transition: opacity 0.4s var(--ease-out); /* fades a beat before the lift */
+}
+
+.preloader.is-leaving .preloader__inner {
+  opacity: 0;
+}
+
+/* The serif N monogram with the brand accent dot — same mark as the wordmark. */
+.preloader__mark {
+  font-family: var(--font-display);
+  font-size: var(--step-5);
+  font-weight: var(--weight-semi);
+  line-height: 1;
+  letter-spacing: var(--tracking-tight);
+  color: var(--text);
+}
+
+.preloader__dot {
+  color: var(--accent);
+}
+
+.preloader__count {
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  color: var(--text-muted);
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums; /* digits don't jitter as they count */
+}
+
+.preloader__count::after {
+  content: "%";
+  margin-left: 0.1em;
+  opacity: 0.5;
+}
+
+/* Hairline progress rail under the mark — fills left→right (scaleX) via JS. */
+.preloader__rail {
+  position: relative;
+  width: min(38vw, 320px);
+  height: 1px;
+  background-color: var(--line);
+  overflow: hidden;
+}
+
+.preloader__fill {
+  position: absolute;
+  inset: 0;
+  background-color: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Belt-and-braces: even if .intro were somehow set, never show the curtain. */
+  .preloader {
+    display: none !important;
+  }
+}
+
+/* ==========================================================================
+   NAS case film — pinned, scroll-driven deliverables (see casefilm.js)
+   Default is a plain stacked gallery (every frame visible) — the safe
+   fallback for no-JS / reduced motion / mobile. JS adds .casefilm--on on
+   desktop (motion allowed) to switch to the sticky film: one fixed stage whose
+   frames cross-fade on scroll.
+   ========================================================================== */
+
+.casefilm {
+  position: relative;
+  margin-top: var(--space-l);
+}
+
+/* The step rail only means anything in film mode. */
+.casefilm__rail {
+  display: none;
+}
+
+/* --- Fallback gallery: simple vertical stack ----------------------------- */
+.casefilm__stage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+.casefilm__frame {
+  margin: 0;
+}
+
+.casefilm__media--pair {
+  display: flex;
+  gap: var(--space-m);
+  justify-content: center;
+}
+
+.casefilm__media--pair .media--doc {
+  flex: 1 1 0;
+  max-width: 48%;
+}
+
+.casefilm__cap {
+  margin-top: var(--space-s);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3xs);
+}
+
+.casefilm__cap-k {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.casefilm__cap-t {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  color: var(--text);
+}
+
+/* --- Film mode: sticky stage, frames stacked + cross-faded ---------------- */
+.casefilm--on {
+  /* One viewport of scroll per frame. The sticky stage holds on screen while
+     this tall block scrolls past, which is the cross-fade's travel. */
+  height: 400svh;
+}
+
+.casefilm--on .casefilm__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: block; /* frames are absolutely stacked now, not flowed */
+}
+
+.casefilm--on .casefilm__frame {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-m);
+  padding-block: calc(var(--header-h) + var(--space-l)) var(--space-xl);
+  box-sizing: border-box;
+  will-change: opacity, transform;
+}
+
+.casefilm--on .casefilm__media {
+  /* Narrower than the stage so the step rail on the left has a clear band and
+     never sits over the imagery. */
+  width: min(980px, 70vw);
+  align-self: center;
+}
+
+.casefilm--on .casefilm__media--pair {
+  width: auto;
+  height: min(58svh, 540px);
+}
+
+.casefilm--on .casefilm__media--pair .media--doc {
+  height: 100%;
+  width: auto;
+  max-width: none;
+  aspect-ratio: 1240 / 1754;
+}
+
+.casefilm--on .casefilm__cap {
+  margin-top: 0;
+  align-items: center;
+  text-align: center;
+}
+
+/* Step rail, pinned to the left inside the sticky stage — sits in the clear
+   band beside the (narrowed) media, with a "Scroll" hint so the pin reads as an
+   intentional scroll sequence. Tucked into the page gutter and given a soft
+   shadow so the figures stay legible over any frame. */
+.casefilm--on .casefilm__rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-m);
+  position: absolute;
+  left: clamp(0.75rem, 4vw, 4rem);
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.casefilm__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Small vertical "Scroll" cue above the steps — only shown in film mode. */
+.casefilm__hint {
+  display: none;
+}
+
+.casefilm--on .casefilm__hint {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-shadow: 0 1px 10px rgba(13, 13, 15, 0.7);
+}
+
+/* A short line that "drips" downward — a quiet scroll affordance. */
+.casefilm__hint-line {
+  width: 1px;
+  height: 1.6em;
+  background: linear-gradient(to bottom, var(--accent), transparent);
+}
+
+.casefilm__step {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--tracking-label);
+  color: var(--text-muted);
+  opacity: 0.4;
+  text-shadow: 0 1px 10px rgba(13, 13, 15, 0.7);
+  transition: opacity var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.casefilm__step.is-active {
+  opacity: 1;
+  color: var(--accent);
 }

@@ -17,9 +17,9 @@ const SIGNATURE = {
 };
 
 /**
- * @param {{ reducedMotion: boolean }} opts
+ * @param {{ reducedMotion: boolean, introReady?: Promise<void> }} opts
  */
-export function initAnimations({ reducedMotion }) {
+export function initAnimations({ reducedMotion, introReady }) {
   const gsap = window.gsap;
 
   // Reduced motion or missing CDN: leave the static, fully-visible page as-is.
@@ -29,7 +29,8 @@ export function initAnimations({ reducedMotion }) {
     gsap.registerPlugin(window.ScrollTrigger);
   }
 
-  initHeroIntro(gsap);
+  initHeroIntro(gsap, introReady);
+  initHeroExit(gsap);
   revealOnScroll(gsap);
   initWipeReveals(gsap);
   initBrandDot(gsap);
@@ -63,7 +64,7 @@ function initBrandDot(gsap) {
  * movement is defined; everything else echoes it. The 3D canvas fades in
  * underneath the text so the words land first, then the material resolves.
  */
-function initHeroIntro(gsap) {
+function initHeroIntro(gsap, introReady) {
   const hero = document.querySelector("[data-hero-intro]");
   if (!hero) return;
 
@@ -82,7 +83,12 @@ function initHeroIntro(gsap) {
     gsap.set(chars, { opacity: 0 });
   }
 
+  // Built PAUSED — the entrance curtain (preloader) plays it once it lifts, so
+  // the headline builds as the hero slides into view rather than behind the
+  // curtain. If there's no curtain (it resolves instantly / is absent), this
+  // still plays right away.
   const tl = gsap.timeline({
+    paused: true,
     defaults: { ease: SIGNATURE.ease, duration: SIGNATURE.duration },
   });
 
@@ -98,6 +104,47 @@ function initHeroIntro(gsap) {
   // The 3D object is intentionally NOT animated in — it's present from the start
   // (renders as soon as Three.js is ready) and just spins calmly while the text
   // types in. No fade, so nothing "pops" or rushes in.
+
+  const start = () => tl.play();
+  if (introReady && typeof introReady.then === "function") {
+    introReady.then(start);
+  } else {
+    start();
+  }
+}
+
+/**
+ * Leaving the hero is choreographed, not just scrolled: as the section scrolls
+ * away the 3D object drifts up and dissolves while the headline block parallaxes
+ * faster, so the hero "lifts off" into the Studio section below. Pure
+ * transform/opacity, scrubbed to the scroll. The 3D loop is already paused once
+ * the hero leaves view (IntersectionObserver in hero3d.js), so fading the canvas
+ * out costs nothing extra.
+ */
+function initHeroExit(gsap) {
+  if (!window.ScrollTrigger) return;
+
+  const hero = document.querySelector(".hero");
+  if (!hero) return;
+  const canvas = hero.querySelector(".hero__canvas");
+  const content = hero.querySelector(".hero__content");
+
+  const tl = gsap.timeline({
+    scrollTrigger: {
+      trigger: hero,
+      start: "top top",
+      end: "bottom top",
+      scrub: 0.6,
+    },
+  });
+
+  // The object lifts + dissolves; the text rises faster for depth (parallax).
+  if (canvas) {
+    tl.to(canvas, { yPercent: -12, scale: 0.9, opacity: 0, ease: "none" }, 0);
+  }
+  if (content) {
+    tl.to(content, { yPercent: -34, opacity: 0, ease: "none" }, 0);
+  }
 }
 
 /**

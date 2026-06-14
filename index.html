@@ -53,8 +53,20 @@
 
   <!-- Flip no-js → js as early as possible so CSS can branch cleanly. -->
   <script>
-    document.documentElement.classList.remove("no-js");
-    document.documentElement.classList.add("js");
+    (function () {
+      var de = document.documentElement;
+      de.classList.remove("no-js");
+      de.classList.add("js");
+      // Arm the entrance curtain only for JS users who allow motion. Set BEFORE
+      // first paint so the hero never flashes underneath, and so reduced-motion
+      // / no-JS visitors never get a stuck overlay (the curtain is display:none
+      // without .intro). preloader.js clears .intro once it lifts.
+      try {
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          de.classList.add("intro");
+        }
+      } catch (e) {}
+    })();
   </script>
 </head>
 
@@ -63,6 +75,20 @@
 
   <!-- Fixed, inert texture layer. Noise asset wired in later (see ASSETS.md). -->
   <div class="grain" aria-hidden="true"></div>
+
+  <!-- Entrance curtain — only rendered with html.intro (JS + motion allowed,
+       armed in the <head> before first paint). preloader.js counts it up, lifts
+       it, then hands off to the hero intro. Purely decorative + inert; reduced
+       motion / no-JS visitors never see it (display:none without .intro). -->
+  <div class="preloader" data-preloader aria-hidden="true">
+    <div class="preloader__inner">
+      <span class="preloader__mark">N<span class="preloader__dot">.</span></span>
+      <span class="preloader__count" data-preloader-count>0</span>
+    </div>
+    <div class="preloader__rail" aria-hidden="true">
+      <span class="preloader__fill" data-preloader-fill></span>
+    </div>
+  </div>
 
   <header class="site-header" data-reveal-stagger>
     <a class="site-header__brand" href="#top" aria-label="Nielsen Studio — home" data-reveal>
@@ -180,6 +206,11 @@
           <source src="/assets/video/studio-bg.webm?v=2" type="video/webm" />
           <source src="/assets/video/studio-bg.mp4?v=2" type="video/mp4" />
         </video>
+        <!-- Warm wash: a burnt-orange glow screened over the smoke (rising from
+             the bottom corners) so the accent reads as light, not a flat tint —
+             makes the red pop without washing the whole frame. Sits under the
+             readability overlay so centred copy stays crisp. -->
+        <div class="intro__warm" aria-hidden="true"></div>
         <div class="intro__overlay"></div>
         <!-- Mirror of the hero's bottom fade: the Studio smoke starts from pure
              base colour at the top edge, so the sections meet in shared dark. -->
@@ -302,85 +333,161 @@
             </dl>
           </header>
 
-          <!-- Cover -->
-          <figure
-            class="media media--wide case__cover"
-            data-media
-            data-label="nas-cover.jpg — asset pending"
-            data-reveal
+          <!-- Pinned "case film": the four NAS deliverables play through one
+               fixed frame as you scroll — title card → website → documents →
+               deck — cross-fading with a parallax drift (casefilm.js). The stage
+               is pinned with position:sticky; JS adds .casefilm--on to switch
+               from the plain stacked fallback to the film. Without JS / with
+               reduced motion / on small screens it stays a simple vertical
+               gallery, every frame visible (see .casefilm in sections.css). -->
+          <section
+            class="casefilm"
+            data-casefilm
+            aria-label="NAS — the deliverables"
           >
-            <img
-              data-fallback-img
-              src="/assets/img/work/nas-cover.jpg"
-              alt="The NAS pitch-deck title slide — a drone against a storm sky."
-              width="1600"
-              height="900"
-              loading="lazy"
-              decoding="async"
-            />
-          </figure>
-
-          <!-- Part 1 · Web (zig: media left, text right) -->
-          <div class="case__row">
-            <div class="case__media-col case__media-col--stack" data-reveal>
-              <!-- Live site hero in the discreet CSS browser frame. -->
-              <div class="browser">
-                <div class="browser__bar" aria-hidden="true">
-                  <span class="browser__dot"></span>
-                  <span class="browser__dot"></span>
-                  <span class="browser__dot"></span>
-                  <span class="browser__url">
-                    <svg class="browser__lock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="5" y="10" width="14" height="10" rx="2"></rect>
-                      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-                    </svg>
-                    nordicadvancedsystems.com
-                  </span>
-                </div>
-                <figure
-                  class="browser__viewport media"
-                  data-media
-                  data-label="nas-hero.jpg — asset pending"
-                >
-                  <img
-                    data-fallback-img
-                    src="/assets/img/work/nas-hero.jpg"
-                    alt="The NAS website hero."
-                    width="1600"
-                    height="900"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </figure>
+            <div class="casefilm__stage">
+              <div class="casefilm__rail" aria-hidden="true">
+                <span class="casefilm__hint">
+                  <span class="casefilm__hint-line"></span>Scroll
+                </span>
+                <ol class="casefilm__steps">
+                  <li class="casefilm__step" data-step>01</li>
+                  <li class="casefilm__step" data-step>02</li>
+                  <li class="casefilm__step" data-step>03</li>
+                  <li class="casefilm__step" data-step>04</li>
+                </ol>
               </div>
-              <!-- The design blueprint behind the build, shown flat as a detail. -->
-              <figure
-                class="media media--wide"
-                data-media
-                data-label="nas-site.jpg — asset pending"
-              >
-                <img
-                  data-fallback-img
-                  src="/assets/img/work/nas-site.jpg"
-                  alt="The NAS site design blueprint."
-                  width="1600"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                />
+
+              <!-- Frame 1 · title card -->
+              <figure class="casefilm__frame" data-frame>
+                <div class="casefilm__media">
+                  <div
+                    class="media media--wide"
+                    data-media
+                    data-label="nas-cover.jpg — asset pending"
+                  >
+                    <img
+                      data-fallback-img
+                      src="/assets/img/work/nas-cover.jpg"
+                      alt="The NAS pitch-deck title slide — a drone against a storm sky."
+                      width="1600"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+                <figcaption class="casefilm__cap">
+                  <span class="casefilm__cap-k">Nordic Advanced Systems</span>
+                  <span class="casefilm__cap-t">One system — screen to print.</span>
+                </figcaption>
+              </figure>
+
+              <!-- Frame 2 · the website -->
+              <figure class="casefilm__frame" data-frame>
+                <div class="casefilm__media">
+                  <div
+                    class="media media--wide"
+                    data-media
+                    data-label="nas-hero.jpg — asset pending"
+                  >
+                    <img
+                      data-fallback-img
+                      src="/assets/img/work/nas-hero.jpg"
+                      alt="The NAS website hero."
+                      width="1600"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+                <figcaption class="casefilm__cap">
+                  <span class="casefilm__cap-k">The website</span>
+                  <span class="casefilm__cap-t">Hand-built — and it converts.</span>
+                </figcaption>
+              </figure>
+
+              <!-- Frame 3 · the documents (two A4 covers side by side) -->
+              <figure class="casefilm__frame casefilm__frame--docs" data-frame>
+                <div class="casefilm__media casefilm__media--pair">
+                  <div
+                    class="media media--doc"
+                    data-media
+                    data-label="nas-company-profile.jpg — Company Profile cover"
+                  >
+                    <img
+                      data-fallback-img
+                      src="/assets/img/work/nas-company-profile.jpg"
+                      alt="The NAS Company Profile front cover."
+                      width="1240"
+                      height="1754"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <div
+                    class="media media--doc"
+                    data-media
+                    data-label="nas-datasheet.jpg — datasheet cover"
+                  >
+                    <img
+                      data-fallback-img
+                      src="/assets/img/work/nas-datasheet.jpg"
+                      alt="The NAS 2C / 2E technical datasheet front."
+                      width="1240"
+                      height="1754"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+                <figcaption class="casefilm__cap">
+                  <span class="casefilm__cap-k">The documents</span>
+                  <span class="casefilm__cap-t">Profile &amp; datasheet, same voice.</span>
+                </figcaption>
+              </figure>
+
+              <!-- Frame 4 · the pitch deck -->
+              <figure class="casefilm__frame" data-frame>
+                <div class="casefilm__media">
+                  <div
+                    class="media media--wide"
+                    data-media
+                    data-label="nas-control-systems.jpg — deck title slide"
+                  >
+                    <img
+                      data-fallback-img
+                      src="/assets/img/work/nas-control-systems.jpg"
+                      alt="The NAS UAV Control Systems deck title slide."
+                      width="1600"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+                <figcaption class="casefilm__cap">
+                  <span class="casefilm__cap-k">The pitch deck</span>
+                  <span class="casefilm__cap-t">The same system, in the room.</span>
+                </figcaption>
               </figure>
             </div>
-            <div class="case__text-col">
+          </section>
+
+          <!-- Breakdown — the film above carries the visuals, so this is the
+               substance: the words, the facts and the live link. Two parts
+               (web · print) side by side; no repeated mockups, so the case
+               reads once, not twice. -->
+          <div class="case__breakdown">
+            <div class="case__brk-col" data-reveal-stagger>
               <p class="case__part-label" data-reveal>The website</p>
               <!-- Prose wipes in left→right; label, facts and link keep fade+rise. -->
-              <p data-reveal-wipe>
+              <p class="case__brk-lead" data-reveal-wipe>
                 A fast, <span class="accent">hand-built</span> site — no page builder — that positions NAS
                 and routes visitors straight to contact. Written in the same
                 vanilla HTML, CSS and JavaScript this studio runs on.
               </p>
-              <!-- Facts cascade in one row at a time (their own stagger group,
-                   triggered when the list scrolls in) — same slow timing as the
-                   Studio facts. -->
               <dl
                 class="facts case__facts"
                 data-reveal-stagger
@@ -410,88 +517,37 @@
                 View live site <span aria-hidden="true">→</span>
               </a>
             </div>
-          </div>
 
-          <!-- Part 2 · Documents — text lead-in, then the document covers: two
-               A4 portraits side by side, the slide deck full-width beneath.
-               Covers point at each document's FRONT page; real exports drop in
-               later, until then the media fallback shows a labelled slot. -->
-          <div class="case__documents" data-reveal-stagger>
-            <div class="case__doc-head">
+            <div class="case__brk-col" data-reveal-stagger>
               <p class="case__part-label" data-reveal>Documents</p>
               <h4 class="case__doc-title" data-reveal>The same system, in print.</h4>
-              <!-- Prose wipes in left→right; the part-label and title fade + rise. -->
-              <p data-reveal-wipe>
+              <p class="case__brk-lead" data-reveal-wipe>
                 A Company Profile, a technical datasheet and a UAV control-systems
                 deck — all looking like they came from <span class="accent">the same place</span> as the site,
                 because they did. This pairing of web and print is the work I do
                 that most studios don't.
               </p>
-            </div>
-
-            <div class="case__doc-grid" data-reveal>
-              <figure class="case__doc-card">
-                <div
-                  class="media media--doc"
-                  data-media
-                  data-label="nas-company-profile.jpg — Company Profile cover"
-                >
-                  <img
-                    data-fallback-img
-                    src="/assets/img/work/nas-company-profile.jpg"
-                    alt="The NAS Company Profile front cover."
-                    width="1240"
-                    height="1754"
-                    loading="lazy"
-                    decoding="async"
-                  />
+              <!-- The deliverables as spec, not repeated covers — the film above
+                   already shows them. -->
+              <dl
+                class="facts case__facts"
+                data-reveal-stagger
+                data-reveal-duration="1.3"
+                data-reveal-gap="0.32"
+              >
+                <div class="fact" data-reveal>
+                  <dt>Profile</dt>
+                  <dd>Company Profile — 4PP A4</dd>
                 </div>
-                <figcaption class="case__doc-label">
-                  Company Profile — 4PP A4
-                </figcaption>
-              </figure>
-
-              <figure class="case__doc-card">
-                <div
-                  class="media media--doc"
-                  data-media
-                  data-label="nas-datasheet.jpg — datasheet cover"
-                >
-                  <img
-                    data-fallback-img
-                    src="/assets/img/work/nas-datasheet.jpg"
-                    alt="The NAS 2C / 2E technical datasheet front."
-                    width="1240"
-                    height="1754"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                <div class="fact" data-reveal>
+                  <dt>Datasheet</dt>
+                  <dd>NAS 2C / 2E — 2PP A4</dd>
                 </div>
-                <figcaption class="case__doc-label">
-                  NAS 2C / 2E Datasheet — 2PP A4
-                </figcaption>
-              </figure>
-
-              <figure class="case__doc-card case__doc-card--wide">
-                <div
-                  class="media media--wide"
-                  data-media
-                  data-label="nas-control-systems.jpg — deck title slide"
-                >
-                  <img
-                    data-fallback-img
-                    src="/assets/img/work/nas-control-systems.jpg"
-                    alt="The NAS UAV Control Systems deck title slide."
-                    width="1600"
-                    height="900"
-                    loading="lazy"
-                    decoding="async"
-                  />
+                <div class="fact" data-reveal>
+                  <dt>Deck</dt>
+                  <dd>UAV Control Systems — 7 slides</dd>
                 </div>
-                <figcaption class="case__doc-label">
-                  UAV Control Systems — 7 Slides
-                </figcaption>
-              </figure>
+              </dl>
             </div>
           </div>
         </div>
@@ -503,23 +559,42 @@
       <article class="case case--royal" aria-labelledby="case-rnv-title">
         <span class="case__marker" aria-hidden="true">ROYAL NECTAR · 02</span>
         <div class="container">
-          <header class="case__head" data-reveal-stagger>
-            <p class="eyebrow" data-reveal>
-              <span class="eyebrow__index">Case 02</span> / Client
-            </p>
-            <h3 id="case-rnv-title" class="case__title" data-reveal>
-              Royal <span class="accent">Nectar</span> Ventures
-            </h3>
-            <!-- Summary wipes in left→right, same motif as the NAS case. -->
-            <p class="case__summary" data-reveal-wipe>
-              A premium brand site, built from scratch for a Ghanaian spirits
-              importer — positioning a brand-new name to look <span class="accent">established</span> from
-              the first scroll.
-            </p>
-            <ul class="case__scope" role="list" data-reveal>
-              <li>Brand</li>
-              <li>Website</li>
-            </ul>
+          <header class="case__head case__head--split" data-reveal-stagger>
+            <div class="case__head-main">
+              <p class="eyebrow" data-reveal>
+                <span class="eyebrow__index">Case 02</span> / Client
+              </p>
+              <h3 id="case-rnv-title" class="case__title" data-reveal>
+                Royal <span class="accent">Nectar</span> Ventures
+              </h3>
+              <!-- Summary wipes in left→right, same motif as the NAS case. -->
+              <p class="case__summary" data-reveal-wipe>
+                A premium brand site, built from scratch for a Ghanaian spirits
+                importer — positioning a brand-new name to look <span class="accent">established</span> from
+                the first scroll.
+              </p>
+              <ul class="case__scope" role="list" data-reveal>
+                <li>Brand</li>
+                <li>Website</li>
+              </ul>
+            </div>
+
+            <!-- Right-hand meta block — mirrors the NAS header, balancing the
+                 otherwise-empty space beside the title. -->
+            <dl class="facts case__meta" data-reveal>
+              <div class="fact">
+                <dt>Client</dt>
+                <dd>Royal Nectar Ventures</dd>
+              </div>
+              <div class="fact">
+                <dt>Year</dt>
+                <dd>2026</dd>
+              </div>
+              <div class="fact">
+                <dt>Sector</dt>
+                <dd>Spirits import</dd>
+              </div>
+            </dl>
           </header>
 
           <!-- Cover — a looping hero video over the static poster. -->
@@ -559,9 +634,13 @@
                   <span class="browser__dot"></span>
                   <span class="browser__dot"></span>
                   <span class="browser__dot"></span>
-                  <!-- No live URL + lock here yet — Royal Nectar isn't launched,
-                       so the bar shows a neutral page label, not a secure URL. -->
-                  <span class="browser__url">royal nectar — collection</span>
+                  <span class="browser__url">
+                    <svg class="browser__lock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+                      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                    </svg>
+                    royalnectarventures.com
+                  </span>
                 </div>
                 <figure
                   class="browser__viewport media"
@@ -626,10 +705,15 @@
                   <dd>Premium positioning for a new importer</dd>
                 </div>
               </dl>
-              <p class="case__status" data-reveal>
-                <span class="case__status-dot" aria-hidden="true"></span>
-                Launching soon
-              </p>
+              <a
+                class="case__live-link"
+                data-reveal
+                href="https://royalnectarventures.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View live site <span aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
         </div>
