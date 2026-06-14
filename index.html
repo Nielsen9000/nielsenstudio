@@ -597,95 +597,138 @@
             </dl>
           </header>
 
-          <!-- Cover — a looping hero video over the static poster. -->
-          <figure class="media media--wide case__cover" data-reveal>
-            <img
-              class="case__cover-still"
-              src="/assets/img/work/royal-cover.jpg"
-              alt="The Royal Nectar Ventures brand site — hero."
-              width="1600"
-              height="900"
-              loading="lazy"
-              decoding="async"
-            />
-            <!-- Poster + the still cover the reduced-motion / mobile paths,
-                 where the video is hidden. Pauses off-screen (data-bg-video). -->
-            <video
-              class="case__cover-video"
-              data-bg-video
-              autoplay
-              muted
-              loop
-              playsinline
-              preload="none"
-              poster="/assets/img/work/royal-cover.jpg"
-            >
-              <source src="/assets/video/royal-cover.webm" type="video/webm" />
-              <source src="/assets/video/royal-cover.mp4" type="video/mp4" />
-            </video>
-          </figure>
-
-          <!-- The site (zig: media left, text right) -->
-          <div class="case__row">
-            <div class="case__media-col case__media-col--stack" data-reveal>
-              <!-- Live site in the discreet CSS browser frame. -->
-              <div class="browser">
-                <div class="browser__bar" aria-hidden="true">
-                  <span class="browser__dot"></span>
-                  <span class="browser__dot"></span>
-                  <span class="browser__dot"></span>
-                  <span class="browser__url">
-                    <svg class="browser__lock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                      <rect x="5" y="10" width="14" height="10" rx="2"></rect>
-                      <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-                    </svg>
-                    royalnectarventures.com
-                  </span>
-                </div>
-                <figure
-                  class="browser__viewport media"
-                  data-media
-                  data-label="royal-collection.jpg"
-                >
-                  <img
-                    data-fallback-img
-                    src="/assets/img/work/royal-collection.jpg"
-                    alt="The Royal Nectar Ventures collection page."
-                    width="1600"
-                    height="900"
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </figure>
+          <!-- Pinned "case film": the brand site plays through one fixed frame
+               as you scroll — hero → bottles → XF → Mr Jerry's — same mechanic
+               as the NAS case (casefilm.js). Degrades to a plain stacked gallery
+               without JS / reduced motion / on small screens. -->
+          <section
+            class="casefilm"
+            data-casefilm
+            aria-label="Royal Nectar Ventures — the brand site"
+          >
+            <div class="casefilm__stage">
+              <div class="casefilm__rail" aria-hidden="true">
+                <span class="casefilm__hint">
+                  <span class="casefilm__hint-line"></span>Scroll
+                </span>
+                <ol class="casefilm__steps">
+                  <li class="casefilm__step" data-step>01</li>
+                  <li class="casefilm__step" data-step>02</li>
+                  <li class="casefilm__step" data-step>03</li>
+                  <li class="casefilm__step" data-step>04</li>
+                </ol>
               </div>
-              <!-- A second view of the site, shown flat as a detail. -->
-              <figure
-                class="media media--wide"
-                data-media
-                data-label="royal-jerrys.jpg"
-              >
-                <img
-                  data-fallback-img
-                  src="/assets/img/work/royal-jerrys.jpg"
-                  alt="A Royal Nectar Ventures product page."
-                  width="1600"
-                  height="900"
-                  loading="lazy"
-                  decoding="async"
-                />
+
+              <!-- Frame 1 · hero / title card -->
+              <figure class="casefilm__frame" data-frame>
+                <div class="casefilm__media">
+                  <div class="media media--wide" data-media data-label="royal-hero.jpg">
+                    <img
+                      data-fallback-img
+                      src="/assets/img/work/royal-hero.jpg"
+                      alt="The Royal Nectar Ventures brand site hero."
+                      width="1600"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+                <figcaption class="casefilm__cap">
+                  <span class="casefilm__cap-k">Royal Nectar Ventures</span>
+                  <span class="casefilm__cap-t">A new name, made to look established.</span>
+                </figcaption>
+              </figure>
+
+              <!-- Frame 2 · premium bottles / collection -->
+              <figure class="casefilm__frame" data-frame>
+                <div class="casefilm__media">
+                  <div class="media media--wide" data-media data-label="royal-bottles.jpg">
+                    <img
+                      data-fallback-img
+                      src="/assets/img/work/royal-bottles.jpg"
+                      alt="The Royal Nectar Ventures collection — premium bottles."
+                      width="1600"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+                <figcaption class="casefilm__cap">
+                  <span class="casefilm__cap-k">Premium bottles</span>
+                  <span class="casefilm__cap-t">The collection, front and centre.</span>
+                </figcaption>
+              </figure>
+
+              <!-- Frame 3 · XF product -->
+              <figure class="casefilm__frame" data-frame>
+                <div class="casefilm__media">
+                  <div class="media media--wide" data-media data-label="royal-xf.jpg">
+                    <img
+                      data-fallback-img
+                      src="/assets/img/work/royal-xf.jpg"
+                      alt="The Royal Nectar Ventures XF product page."
+                      width="1600"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+                <figcaption class="casefilm__cap">
+                  <span class="casefilm__cap-k">XF</span>
+                  <span class="casefilm__cap-t">A flagship product, given the spotlight.</span>
+                </figcaption>
+              </figure>
+
+              <!-- Frame 4 · Mr Jerry's product -->
+              <figure class="casefilm__frame" data-frame>
+                <div class="casefilm__media">
+                  <div class="media media--wide" data-media data-label="royal-jerrys-2.jpg">
+                    <img
+                      data-fallback-img
+                      src="/assets/img/work/royal-jerrys-2.jpg"
+                      alt="The Royal Nectar Ventures Mr Jerry's product page."
+                      width="1600"
+                      height="900"
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                </div>
+                <figcaption class="casefilm__cap">
+                  <span class="casefilm__cap-k">Mr Jerry's</span>
+                  <span class="casefilm__cap-t">Every product, the same polish.</span>
+                </figcaption>
               </figure>
             </div>
-            <div class="case__text-col">
+          </section>
+
+          <!-- Breakdown — the film carries the visuals, so this is the substance:
+               the words, the facts and the live link. Web-only, so narrative on
+               the left and the facts on the right. -->
+          <div class="case__breakdown">
+            <div class="case__brk-col" data-reveal-stagger>
               <p class="case__part-label" data-reveal>The website</p>
-              <!-- Prose wipes in left→right, same motif as the NAS case. -->
-              <p data-reveal-wipe>
+              <p class="case__brk-lead" data-reveal-wipe>
                 A premium, hand-built brand site — no page builder — that gives a
                 new importer <span class="accent">instant credibility</span> and guides buyers through the
                 range. Written in the same vanilla HTML, CSS and JavaScript this
                 studio runs on.
               </p>
-              <!-- Facts cascade in one row at a time (their own stagger group),
-                   same slow timing as the NAS + Studio facts. -->
+              <a
+                class="case__live-link"
+                data-reveal
+                href="https://royalnectarventures.com"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View live site <span aria-hidden="true">→</span>
+              </a>
+            </div>
+
+            <div class="case__brk-col" data-reveal-stagger>
               <dl
                 class="facts case__facts"
                 data-reveal-stagger
@@ -705,15 +748,6 @@
                   <dd>Premium positioning for a new importer</dd>
                 </div>
               </dl>
-              <a
-                class="case__live-link"
-                data-reveal
-                href="https://royalnectarventures.com"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                View live site <span aria-hidden="true">→</span>
-              </a>
             </div>
           </div>
         </div>

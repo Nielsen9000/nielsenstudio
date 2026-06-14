@@ -21,13 +21,27 @@ export function initCaseFilm({ reducedMotion }) {
   const gsap = window.gsap;
   if (reducedMotion || !gsap || !window.ScrollTrigger) return;
 
-  const film = document.querySelector("[data-casefilm]");
-  if (!film) return;
-
   // Pinned scrubbing is finicky and cramped on phones — keep the simple stacked
   // gallery there. (60rem ≈ 960px: below this the two-column case collapses.)
   if (window.matchMedia("(max-width: 60rem)").matches) return;
 
+  // There can be more than one film on the page (NAS, Royal Nectar, …).
+  document.querySelectorAll("[data-casefilm]").forEach((film) => {
+    buildFilm(gsap, film);
+  });
+
+  // The frame images are lazy, so the page can still be growing when the
+  // triggers are first measured — which throws off the scrub (especially for
+  // films lower down the page). Recalculate once everything has loaded, and
+  // again on full window load, so every film's start/end lines up with its
+  // sticky travel.
+  const ST = window.ScrollTrigger;
+  ST.refresh();
+  window.addEventListener("load", () => ST.refresh(), { once: true });
+}
+
+/** Wire one film: cross-fade its frames + light its step rail on scroll. */
+function buildFilm(gsap, film) {
   const frames = Array.from(film.querySelectorAll("[data-frame]"));
   const steps = Array.from(film.querySelectorAll("[data-step]"));
   if (frames.length < 2) return;
