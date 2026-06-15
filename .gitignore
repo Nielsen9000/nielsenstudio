@@ -1,3 +1,10 @@
+# Dependencies (dev tooling: Playwright, serve, Lighthouse, axe)
+/node_modules/
+
+# Generated review artifacts
+/screenshots/
+/reports/
+
 # macOS
 .DS_Store
 

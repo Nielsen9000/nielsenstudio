@@ -1,5 +1,18 @@
 {
   "private": true,
   "name": "nielsen-studio",
-  "engines": { "node": "20.x" }
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "serve": "serve -l 5000",
+    "shoot": "node scripts/shoot.mjs",
+    "lh": "lighthouse http://localhost:5000 --preset=desktop --output=html --output-path=./reports/lighthouse.html --chrome-flags=\"--headless\" --quiet"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.3",
+    "lighthouse": "^13.4.0",
+    "playwright": "^1.61.0",
+    "serve": "^14.2.6"
+  }
 }
