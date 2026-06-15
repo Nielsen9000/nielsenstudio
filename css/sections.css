@@ -2955,26 +2955,33 @@ html.intro .preloader.is-leaving {
   grid-template-rows: 1fr auto;
   align-content: center;
   justify-items: center;
-  gap: var(--space-m);
-  padding-block: calc(var(--header-h) + var(--space-l)) var(--space-xl);
+  /* Tightened from space-m/space-l/space-xl so the frame spends less of the
+     pinned viewport on padding and more on the image (the media is height-
+     limited, so reclaimed vertical space → a bigger picture). */
+  gap: var(--space-s);
+  padding-block: calc(var(--header-h) + var(--space-s)) var(--space-l);
   box-sizing: border-box;
   will-change: opacity, transform;
 }
 
 .casefilm--on .casefilm__media {
-  /* Wide enough to own the stage on a 24"/1080p screen, but still leaves a clear
-     band on the left for the step rail (centred media at 1340px keeps its left
-     edge ~290px in, well clear of the rail at ~72px). The third term caps the
-     width by the available stage HEIGHT (16:9 media, ~18rem reserved for the
-     header, frame padding and caption) so a short-but-wide panel never overflows
-     the pinned viewport — width and height each act as a ceiling. */
-  width: min(1340px, 80vw, calc((100svh - 18rem) * 16 / 9));
+  /* As large as the pinned stage allows while staying clear of the step rail on
+     the left. The media is almost always height-limited, so the third term is
+     the real ceiling: it caps the 16:9 width by the free vertical space
+     (~16rem reserved for the header, the trimmed frame padding and the caption)
+     so it fills the viewport without ever overflowing it. 1500px/86vw cap the
+     two larger-screen cases. */
+  width: min(1500px, 86vw, calc((100svh - 16rem) * 16 / 9));
   align-self: center;
 }
 
 .casefilm--on .casefilm__media--pair {
   width: auto;
-  height: min(66svh, 620px);
+  /* Same vertical budget as the wide media (100svh minus the reserved chrome),
+     so the two A4 docs are as tall as the frame allows but can never overflow
+     the pinned stage. 680px caps it on large screens (keeps the side-by-side
+     pair from getting too wide). */
+  height: min(calc(100svh - 16rem), 680px);
 }
 
 .casefilm--on .casefilm__media--pair .media--doc {
