@@ -230,7 +230,10 @@
                  fade) so the Studio copy clearly draws in on scroll — see
                  initWipeReveals. data-reveal-wipe replaces data-reveal so only the
                  wipe runs on each. -->
-            <h2 id="intro-head" class="intro__statement" data-reveal-wipe data-bloom>
+            <!-- Its own richer reveal (rise + settle + blur-to-focus), NOT the
+                 line-reveal: this is the only smoke-filled heading
+                 (background-clip:text), which the line-split masks would break. -->
+            <h2 id="intro-head" class="intro__statement" data-reveal-statement data-bloom>
               I design and build websites — and the
               <span class="intro__accent">brand collateral</span> around them.
               One studio for your site, your company PDF and your pitch deck,

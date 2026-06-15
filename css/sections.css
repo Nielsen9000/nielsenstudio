@@ -28,12 +28,33 @@ html:not(.is-ready) [data-reveal] {
   transform: none;
 }
 
-/* Wipe reveal (left→right via clip-path) — used on the Studio support copy.
-   Clipped from the right only when motion is allowed + JS has booted; the full
-   text shows otherwise. JS opens the clip on scroll (see initWipeReveals). */
+/* Line reveal — used on the lead / statement lines. Hidden until JS splits the
+   element into per-line masks and lifts each line up with a small stagger (see
+   initLineReveals). Only applies once JS adds .is-ready, so reduced-motion /
+   no-JS show the full text. */
 html.is-ready [data-reveal-wipe] {
-  -webkit-clip-path: inset(0% 100% 0% 0%);
-  clip-path: inset(0% 100% 0% 0%);
+  opacity: 0;
+}
+
+/* One masked line: the inner is translated, the clip hides it until it rises.
+   The padding / negative-margin pair gives descenders room so the mask never
+   clips a 'g' or 'y', without shifting the line's layout. */
+.reveal-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.reveal-line__inner {
+  display: block;
+}
+
+/* Statement reveal — the smoke-filled Studio heading rises + resolves from a
+   blur (see initStatementReveal). Hidden until JS animates it; full text shows
+   under reduced motion / no-JS. */
+html.is-ready [data-reveal-statement] {
+  opacity: 0;
 }
 
 /* ==========================================================================

@@ -32,7 +32,8 @@ export function initAnimations({ reducedMotion, introReady }) {
   initHeroIntro(gsap, introReady);
   initHeroExit(gsap);
   revealOnScroll(gsap);
-  initWipeReveals(gsap);
+  initLineReveals(gsap);
+  initStatementReveal(gsap);
   initHeadingBloom(gsap);
   initBrandDot(gsap);
 }
@@ -259,22 +260,146 @@ function revealOnScroll(gsap) {
 }
 
 /**
- * Wipe reveals: [data-reveal-wipe] elements are painted in left→right by
- * opening a clip-path, instead of the fade-and-rise. Fires once when the
- * element reaches view (top 85%), same trigger contract as the singles above.
- * CSS clips them from the right (html.is-ready [data-reveal-wipe]); here we
- * animate the clip fully open. Slow (1.2s) so the wipe is clearly visible.
+ * Line reveals: [data-reveal-wipe] elements rise into view a LINE AT A TIME —
+ * each line lifts up from behind a mask with a small stagger, instead of the
+ * old flat left→right wipe. One coherent technique, but with internal rhythm so
+ * it never reads as "the same sweep again".
+ *
+ * Implemented with a responsive line splitter (splitIntoLines): words are
+ * measured at their real wrap points and grouped into lines, each wrapped in an
+ * overflow-clipped .reveal-line whose inner is translated. Runs after fonts are
+ * ready so the line breaks are measured against the final typography.
  */
-function initWipeReveals(gsap) {
+function initLineReveals(gsap) {
   if (!window.ScrollTrigger) return;
 
-  const els = document.querySelectorAll("[data-reveal-wipe]");
-  els.forEach((el) => {
+  const run = () => {
+    document.querySelectorAll("[data-reveal-wipe]").forEach((el) => {
+      const inners = splitIntoLines(el);
+      if (!inners.length) {
+        gsap.set(el, { opacity: 1 });
+        return;
+      }
+      gsap.set(el, { opacity: 1 }); // container visible; lines hide via the mask
+      gsap.set(inners, { yPercent: 115, opacity: 0 });
+      gsap.to(inners, {
+        yPercent: 0,
+        opacity: 1,
+        duration: 0.9,
+        ease: "power3.out",
+        stagger: 0.09,
+        scrollTrigger: { trigger: el, start: "top 85%", once: true },
+      });
+    });
+    if (window.ScrollTrigger.refresh) window.ScrollTrigger.refresh();
+  };
+
+  // Measure against the real fonts so wrap points (and thus lines) are correct.
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(run);
+  } else {
+    run();
+  }
+}
+
+/**
+ * Statement reveal: a richer single-element entrance for the smoke-filled Studio
+ * heading — it rises, settles (a touch of scale) and resolves from a soft blur.
+ * Whole-element transforms/filters, so its background-clip:text smoke fill stays
+ * intact (unlike the line-split masks). Pairs with the weight bloom on the same
+ * element.
+ */
+function initStatementReveal(gsap) {
+  if (!window.ScrollTrigger) return;
+
+  document.querySelectorAll("[data-reveal-statement]").forEach((el) => {
+    gsap.set(el, { opacity: 0, y: 40, scale: 0.97, filter: "blur(12px)" });
     gsap.to(el, {
-      clipPath: "inset(0% 0% 0% 0%)",
-      duration: 2.4,
-      ease: "power2.out",
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      filter: "blur(0px)",
+      duration: 1.3,
+      ease: "power3.out",
       scrollTrigger: { trigger: el, start: "top 85%", once: true },
     });
   });
+}
+
+/**
+ * Split an element's text into per-line wrappers at the browser's real wrap
+ * points. Returns the array of .reveal-line__inner nodes to animate. Inline
+ * accent spans keep their colour: their class is carried onto the word spans.
+ */
+function splitIntoLines(el) {
+  // 1) Flatten to word spans (+ single spaces), inheriting any colour class.
+  const frag = document.createDocumentFragment();
+  let first = true;
+  const addWord = (text, cls) => {
+    if (!first) frag.appendChild(document.createTextNode(" "));
+    first = false;
+    const s = document.createElement("span");
+    s.className = cls ? "rw " + cls : "rw";
+    s.textContent = text;
+    frag.appendChild(s);
+  };
+  const walk = (node, cls) => {
+    node.childNodes.forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        child.textContent
+          .split(/\s+/)
+          .filter(Boolean)
+          .forEach((w) => addWord(w, cls));
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        const cn = child.getAttribute("class");
+        walk(child, cn ? (cls ? cls + " " + cn : cn) : cls);
+      }
+    });
+  };
+  walk(el, "");
+  el.textContent = "";
+  el.appendChild(frag);
+
+  // 2) Measure each word's top and group consecutive words into lines. Measure
+  // at the RESTING weight: initHeadingBloom may have pinned wght 300 on the
+  // bloom headings, which would wrap differently from the final weight. Clear
+  // the inline variation setting for the measure, then restore it.
+  const savedFVS = el.style.fontVariationSettings;
+  el.style.fontVariationSettings = "";
+  const words = Array.from(el.querySelectorAll(".rw"));
+  if (!words.length) {
+    el.style.fontVariationSettings = savedFVS;
+    return [];
+  }
+  const lines = [];
+  let top = null;
+  let cur = null;
+  words.forEach((w) => {
+    const t = Math.round(w.getBoundingClientRect().top);
+    if (top === null || Math.abs(t - top) > 2) {
+      cur = [];
+      lines.push(cur);
+      top = t;
+    }
+    cur.push(w);
+  });
+  el.style.fontVariationSettings = savedFVS;
+
+  // 3) Rebuild as masked lines.
+  el.textContent = "";
+  const inners = [];
+  lines.forEach((group) => {
+    const line = document.createElement("span");
+    line.className = "reveal-line";
+    const inner = document.createElement("span");
+    inner.className = "reveal-line__inner";
+    group.forEach((w, i) => {
+      if (i) inner.appendChild(document.createTextNode(" "));
+      inner.appendChild(w);
+    });
+    line.appendChild(inner);
+    el.appendChild(line);
+    inners.push(inner);
+  });
+  return inners;
 }
