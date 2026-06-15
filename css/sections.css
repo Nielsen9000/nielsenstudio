@@ -533,11 +533,44 @@ html.is-ready .brand-dot {
   line-height: 1.14;
   letter-spacing: -0.01em;
   max-width: 32ch;
+  /* Smoke type: the letters are filled with a brightened smoke texture (the same
+     motif as the section's background), so the words read as drifting smoke. The
+     flat off-white gradient sits under it purely as a fallback if the image
+     404s — the opaque texture covers it otherwise. */
+  background-image: url("/assets/img/intro-smoke.jpg"),
+    linear-gradient(var(--text), var(--text));
+  background-repeat: no-repeat;
+  background-size: 180% auto, 100% 100%;
+  background-position: 0% 50%, 0 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
-/* The single accent moment in this section — one phrase, the differentiator. */
+/* Slow drift of the smoke across the letters (motion only; static + legible
+   under reduced motion). Gated on .is-ready so it runs once motion is allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  html.is-ready .intro__statement {
+    animation: intro-smoke-pan 26s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes intro-smoke-pan {
+  from {
+    background-position: 0% 50%, 0 0;
+  }
+  to {
+    background-position: 100% 50%, 0 0;
+  }
+}
+
+/* The single accent moment in this section — one phrase, the differentiator.
+   Override the parent's transparent text-fill so it stays burnt orange (not
+   smoke-filled). */
 .intro__accent {
   color: var(--accent);
+  -webkit-text-fill-color: var(--accent);
 }
 
 .intro__support {
@@ -1513,6 +1546,50 @@ html.is-ready .brand-dot {
   border-color: var(--line-strong);
 }
 
+/* 3D tilt + cursor-tracked glow — desktop fine-pointer only (pricing.js drives
+   the transform + the --mx/--my glow position). Transform eases for weight; the
+   glow fades in while tilting. */
+@media (hover: hover) and (pointer: fine) {
+  .pricing__card {
+    transform-style: preserve-3d;
+    transition: border-color var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out),
+      transform 0.25s var(--ease-out);
+  }
+
+  .pricing__card.is-tilting {
+    border-color: var(--accent);
+    box-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.6);
+  }
+
+  /* Burnt-orange glow that rakes across the card under the cursor. */
+  .pricing__card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      circle at var(--mx, 50%) var(--my, 50%),
+      rgba(200, 100, 60, 0.16),
+      transparent 55%
+    );
+    opacity: 0;
+    transition: opacity var(--dur-base) var(--ease-out);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .pricing__card.is-tilting::after {
+    opacity: 1;
+  }
+
+  /* Keep card content above the glow layer. */
+  .pricing__card > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
 /* Pakke C — the complete system. Subtle orange edge + faint inner wash so it
    reads as primary without shouting; a small lift on desktop (via margin, not
    transform, which the reveal tween animates and would otherwise clear). */
@@ -2184,6 +2261,130 @@ html.is-ready .brand-dot {
 .site-footer__meta {
   font-size: var(--step--1);
   color: var(--text-muted);
+}
+
+/* ==========================================================================
+   Custom contextual cursor (cursor.js) — fine-pointer desktops only. Hides the
+   native cursor and replaces it with an accent ring that grows / labels itself
+   over interactive targets. Text fields keep a real caret.
+   ========================================================================== */
+html.has-cursor,
+html.has-cursor * {
+  cursor: none;
+}
+
+html.has-cursor input,
+html.has-cursor textarea,
+html.has-cursor select {
+  cursor: auto;
+}
+
+.cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10000;
+  pointer-events: none;
+  opacity: 0;
+  /* Tint, set per-element by cursor.js: cyan inside the NAS case, gold inside
+     Royal Nectar, the global orange everywhere else. */
+  --cursor-accent: var(--accent);
+  transition: opacity var(--dur-base) var(--ease-out);
+  will-change: transform;
+}
+
+.cursor.is-visible {
+  opacity: 1;
+}
+
+.cursor.is-text {
+  opacity: 0; /* let the native text caret take over */
+}
+
+.cursor__ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--cursor-accent);
+  border-radius: 50%;
+  background-color: transparent;
+  transition: width 0.25s var(--ease-out), height 0.25s var(--ease-out),
+    background-color 0.25s var(--ease-out), border-color 0.25s var(--ease-out);
+}
+
+/* Centre dot (hidden whenever the ring grows). */
+.cursor__ring::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background-color: var(--cursor-accent);
+  transition: opacity 0.2s var(--ease-out);
+}
+
+/* Modest grow over the scroll films (smaller than buttons). */
+.cursor.is-scroll .cursor__ring {
+  width: 34px;
+  height: 34px;
+  background-color: color-mix(in srgb, var(--cursor-accent) 10%, transparent);
+}
+
+.cursor.is-scroll .cursor__ring::after {
+  opacity: 0;
+}
+
+/* Larger grow over links / buttons / cards. */
+.cursor.is-hover .cursor__ring {
+  width: 44px;
+  height: 44px;
+  background-color: color-mix(in srgb, var(--cursor-accent) 12%, transparent);
+}
+
+.cursor.is-hover .cursor__ring::after {
+  opacity: 0;
+}
+
+/* Labelled over the interactive 3D objects — just big enough to hold the word. */
+.cursor.is-grab .cursor__ring,
+.cursor.is-drag .cursor__ring {
+  width: 50px;
+  height: 50px;
+  background-color: color-mix(in srgb, var(--cursor-accent) 14%, transparent);
+}
+
+.cursor.is-grab .cursor__ring::after,
+.cursor.is-drag .cursor__ring::after {
+  opacity: 0;
+}
+
+.cursor__label {
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cursor-accent);
+  opacity: 0;
+  transition: opacity 0.2s var(--ease-out);
+}
+
+.cursor.is-grab .cursor__label,
+.cursor.is-drag .cursor__label {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Never hide the native cursor for reduced-motion users. */
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: auto;
+  }
+  .cursor {
+    display: none;
+  }
 }
 
 /* ==========================================================================

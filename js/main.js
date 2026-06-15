@@ -10,6 +10,8 @@ import { initAnimations } from "./animations.js";
 import { initCaseFilm } from "./casefilm.js";
 import { initHero3D } from "./hero3d.js";
 import { initFigure3D } from "./figure3d.js";
+import { initPricing } from "./pricing.js";
+import { initCursor } from "./cursor.js";
 import { initMagnetic } from "./magnetic.js";
 import { initContact } from "./contact.js";
 import { initMediaFallback, initBackgroundVideos } from "./media.js";
@@ -48,6 +50,8 @@ function boot() {
   initCaseFilm({ reducedMotion: prefersReducedMotion }); // pinned NAS case film
   initHero3D({ reducedMotion: prefersReducedMotion });
   initFigure3D({ reducedMotion: prefersReducedMotion }); // posable About figure
+  initPricing({ reducedMotion: prefersReducedMotion }); // tilt + count-up
+  initCursor({ reducedMotion: prefersReducedMotion }); // custom contextual cursor
   initMagnetic({ reducedMotion: prefersReducedMotion });
   initContact();
 }

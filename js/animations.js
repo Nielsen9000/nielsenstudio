@@ -33,7 +33,41 @@ export function initAnimations({ reducedMotion, introReady }) {
   initHeroExit(gsap);
   revealOnScroll(gsap);
   initWipeReveals(gsap);
+  initHeadingBloom(gsap);
   initBrandDot(gsap);
+}
+
+/**
+ * Variable-font "bloom": each [data-bloom] section heading starts light (Fraunces
+ * wght 300) and gains weight to its resting 600 as it scrolls in — a signature
+ * editorial move that hits every section heading. Animates a proxy and writes
+ * font-variation-settings (GSAP can't tween the CSS string directly); hands the
+ * inline style back on complete so optical-sizing:auto + the CSS weight resume.
+ * Independent of the opacity/clip reveals, so it layers cleanly on top.
+ */
+function initHeadingBloom(gsap) {
+  if (!window.ScrollTrigger) return;
+
+  document.querySelectorAll("[data-bloom]").forEach((el) => {
+    // Bloom up to the heading's OWN resting weight (some are semibold 600,
+    // the intro/about statements are lighter) so handing the style back to CSS
+    // on complete never snaps.
+    const end = parseInt(getComputedStyle(el).fontWeight, 10) || 600;
+    const proxy = { w: 300 };
+    el.style.fontVariationSettings = '"wght" 300';
+    gsap.to(proxy, {
+      w: end,
+      duration: 1.2,
+      ease: "power2.out",
+      scrollTrigger: { trigger: el, start: "top 85%", once: true },
+      onUpdate() {
+        el.style.fontVariationSettings = '"wght" ' + Math.round(proxy.w);
+      },
+      onComplete() {
+        el.style.fontVariationSettings = ""; // back to CSS (weight + opsz auto)
+      },
+    });
+  });
 }
 
 /**
