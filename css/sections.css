@@ -615,7 +615,7 @@ html.is-ready .brand-dot {
 
 /* --- Full-section background loop -----------------------------------------
    A muted, looping studio video covers the whole section behind the copy.
-   The still (intro-texture.jpg) is the poster + the fallback shown under
+   The still (intro-bg.jpg) is the poster + the fallback shown under
    reduced-motion and on mobile; a dark overlay guarantees text legibility. */
 .intro__bg {
   position: absolute;
@@ -665,28 +665,9 @@ html.is-ready .brand-dot {
   );
 }
 
-/* Burnt-orange glow screened over the smoke, concentrated where it rises from
-   the bottom corners — adds warm light so the accent pops instead of reading
-   grey. screen blend = adds luminance only, never darkens. */
-.intro__warm {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  pointer-events: none;
-  mix-blend-mode: screen;
-  background: radial-gradient(
-      80% 70% at 18% 102%,
-      rgba(200, 100, 60, 0.5) 0%,
-      rgba(200, 100, 60, 0.14) 38%,
-      transparent 70%
-    ),
-    radial-gradient(
-      80% 70% at 82% 102%,
-      rgba(200, 100, 60, 0.5) 0%,
-      rgba(200, 100, 60, 0.14) 38%,
-      transparent 70%
-    );
-}
+/* (The burnt-orange warm wash that used to sit here is gone: it used
+   mix-blend-mode over the playing video, which re-composited every frame and
+   caused jank. The AI-generated loop now has the orange glow baked in.) */
 
 /* Top fade-to-dark — mirror of the hero's bottom fade. The Studio smoke starts
    from pure base colour at the top edge, so the two sections meet in a shared
@@ -756,14 +737,18 @@ html.is-ready .brand-dot {
 
   /* Centred editorial block — deliberately different from the hero's left
      anchor, to vary the rhythm down the page. The block sits in the calm dark
-     middle; the smoke frames it on both sides. Text stays left-aligned inside. */
+     middle, smoke framing it on both sides, and the copy is centre-aligned so
+     it reads as a balanced statement. align-items:center centres the
+     max-width-capped children (statement/support/facts) within the block. */
   .intro__text {
     position: relative;
     z-index: 2; /* above the background layers */
     justify-self: center;
+    margin-inline: auto;
     max-width: 640px; /* comfortable measure; lines never run too long */
     gap: var(--space-xs);
-    text-align: left;
+    text-align: center;
+    align-items: center;
   }
 
   .intro__statement {
