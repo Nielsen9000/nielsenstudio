@@ -62,13 +62,13 @@
   --space-m:   clamp(1.50rem, 1.40rem + 0.50vw, 1.88rem);
   --space-l:   clamp(2.00rem, 1.80rem + 1.00vw, 2.81rem);
   --space-xl:  clamp(3.00rem, 2.60rem + 2.00vw, 4.69rem);
-  --space-2xl: clamp(4.50rem, 3.80rem + 3.50vw, 7.50rem);
-  --space-3xl: clamp(6.00rem, 4.80rem + 6.00vw, 11.25rem); /* section gaps   */
+  --space-2xl: clamp(4.50rem, 3.80rem + 3.50vw, 6.25rem);
+  --space-3xl: clamp(6.00rem, 4.80rem + 6.00vw, 9.00rem); /* section gaps    */
 
   /* --- Layout ------------------------------------------------------------ */
   --header-h:       clamp(3.75rem, 3.2rem + 1.6vw, 4.75rem); /* fixed header height */
-  --container:      72rem;  /* ~1152px max content width                     */
-  --container-wide: 84rem;  /* wider band for hero / full-bleed work          */
+  --container:      80rem;  /* ~1440px @18px root — fills more of a 1080p/24" screen, less dead side margin */
+  --container-wide: 92rem;  /* ~1656px — wider band for hero / full-bleed work */
   --gutter:         clamp(1.25rem, 0.80rem + 2.25vw, 2.50rem); /* page edges  */
   --hero-indent:    clamp(var(--space-l), 6vw, 7rem); /* shared left edge: hero headline + header logo */
   --radius:         4px;    /* restrained — sharp, editorial                  */

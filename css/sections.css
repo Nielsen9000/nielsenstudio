@@ -1919,8 +1919,11 @@ html.menu-open {
 @media (min-width: 58rem) {
   .about__top:has(.about__figure[data-ready]) {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
-    gap: var(--space-2xl);
+    /* Figure column trimmed (0.92fr → 0.8fr) and the gap tightened so the puppet
+       sits closer to the text and stops floating in dead space — it reads as a
+       deliberate counterweight to the headline, not an object lost in a wide box. */
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    gap: var(--space-xl);
     align-items: start;
   }
 }
@@ -1933,7 +1936,11 @@ html.menu-open {
   .about__figure[data-ready] {
     display: block;
     position: relative;
-    height: min(58vh, 480px);
+    /* The figure is rendered by an orthographic camera fit to this height
+       (VIEW_H in figure3d.js), so its on-screen size scales directly with the
+       stage height. Bumped (480 → 560px) to give the puppet real presence as a
+       counterweight to the headline. */
+    height: min(66vh, 560px);
     touch-action: pan-y; /* a drag never hijacks page scroll */
   }
   .about__figure.is-grabbable {
@@ -2955,15 +2962,19 @@ html.intro .preloader.is-leaving {
 }
 
 .casefilm--on .casefilm__media {
-  /* Narrower than the stage so the step rail on the left has a clear band and
-     never sits over the imagery. */
-  width: min(980px, 70vw);
+  /* Wide enough to own the stage on a 24"/1080p screen, but still leaves a clear
+     band on the left for the step rail (centred media at 1340px keeps its left
+     edge ~290px in, well clear of the rail at ~72px). The third term caps the
+     width by the available stage HEIGHT (16:9 media, ~18rem reserved for the
+     header, frame padding and caption) so a short-but-wide panel never overflows
+     the pinned viewport — width and height each act as a ceiling. */
+  width: min(1340px, 80vw, calc((100svh - 18rem) * 16 / 9));
   align-self: center;
 }
 
 .casefilm--on .casefilm__media--pair {
   width: auto;
-  height: min(58svh, 540px);
+  height: min(66svh, 620px);
 }
 
 .casefilm--on .casefilm__media--pair .media--doc {
