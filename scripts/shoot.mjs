@@ -78,7 +78,22 @@ async function autoScroll(page) {
       }, 120);
     });
   });
-  await page.waitForTimeout(400);
+  // Lazy images only start loading once scrolled into view (after networkidle),
+  // so explicitly wait for every <img> to finish decoding before the capture.
+  await page.evaluate(async () => {
+    const imgs = [...document.images].filter((i) => !i.complete);
+    await Promise.all(
+      imgs.map(
+        (img) =>
+          new Promise((res) => {
+            img.addEventListener("load", res, { once: true });
+            img.addEventListener("error", res, { once: true });
+          })
+      )
+    );
+    if (document.fonts?.ready) await document.fonts.ready;
+  });
+  await page.waitForTimeout(500);
 }
 
 async function main() {
