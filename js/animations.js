@@ -34,6 +34,7 @@ export function initAnimations({ reducedMotion, introReady }) {
   revealOnScroll(gsap);
   initLineReveals(gsap);
   initStatementReveal(gsap);
+  initProcessTimeline(gsap);
   initHeadingBloom(gsap);
   initBrandDot(gsap);
 }
@@ -300,6 +301,92 @@ function initLineReveals(gsap) {
   } else {
     run();
   }
+}
+
+/**
+ * Process timeline (About "How I work"): draws a hairline down through the steps
+ * as the section scrolls, lighting each node + number the moment the line
+ * reaches it. The rail track + accent fill are created here; positions are
+ * measured from layout (offsetTop, so the reveal transforms don't skew them) and
+ * re-measured on refresh. Adds .is-animated so the CSS swaps from the static
+ * "complete" fallback (no-JS / reduced motion) to the draw-on-scroll behaviour.
+ */
+function initProcessTimeline(gsap) {
+  if (!window.ScrollTrigger) return;
+  const list = document.querySelector(".about__steps");
+  if (!list) return;
+  const steps = Array.from(list.querySelectorAll(".about__step"));
+  if (steps.length < 2) return;
+  const bodies = steps.map((s) => s.querySelector("[data-step-reveal]"));
+
+  list.classList.add("is-animated");
+  gsap.set(bodies.filter(Boolean), { opacity: 0, y: 18 });
+
+  const rail = document.createElement("span");
+  rail.className = "about__rail";
+  rail.setAttribute("aria-hidden", "true");
+  const fill = document.createElement("span");
+  fill.className = "about__rail-fill";
+  rail.appendChild(fill);
+  list.appendChild(rail);
+
+  // Measure node centres from layout (offset*, unaffected by any transform) and
+  // span the rail from the first node to the last. Each step stores its fraction
+  // along the rail so the scrub knows when to light it.
+  const layout = () => {
+    const centers = steps.map((s) => {
+      const num = s.querySelector(".about__step-num");
+      const c = num.offsetTop + num.offsetHeight / 2;
+      const dot = s.querySelector(".about__step-dot");
+      if (dot) dot.style.top = c + "px";
+      return s.offsetTop + c;
+    });
+    const top = centers[0];
+    const span = centers[centers.length - 1] - top || 1;
+    rail.style.top = top + "px";
+    rail.style.height = span + "px";
+    steps.forEach((s, i) => (s._frac = (centers[i] - top) / span));
+  };
+  layout();
+
+  gsap.set(fill, { scaleY: 0, transformOrigin: "top center" });
+
+  // One trigger PER STEP — fired once when that step scrolls up to a fixed line.
+  // Each event: light the node, grow the rail down to it, and rise the text in.
+  // Because each step has its own trigger, they come in strictly 1→4 as you
+  // scroll, and always while the step is comfortably in view (not before the
+  // section, not after you've scrolled past it).
+  steps.forEach((s, i) => {
+    window.ScrollTrigger.create({
+      trigger: s,
+      start: "top 78%",
+      once: true,
+      onEnter: () => {
+        s.classList.add("is-active");
+        if (bodies[i]) {
+          gsap.to(bodies[i], {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            ease: "power3.out",
+            overwrite: true,
+          });
+        }
+        // Grow the accent fill down to this node (frac 0 for the first → none).
+        gsap.to(fill, {
+          scaleY: s._frac,
+          duration: 0.7,
+          ease: "power2.out",
+          overwrite: true,
+        });
+      },
+    });
+  });
+
+  // Re-measure node positions + the rail span whenever ScrollTrigger refreshes
+  // (resize, font load, etc.).
+  window.ScrollTrigger.addEventListener("refresh", layout);
+  window.ScrollTrigger.refresh();
 }
 
 /**

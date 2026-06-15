@@ -1867,6 +1867,7 @@ html.is-ready .brand-dot {
 
 /* --- Process ----------------------------------------------------------- */
 .about__process {
+  position: relative; /* anchor for the full-bleed background */
   margin-top: var(--space-2xl);
 }
 
@@ -1875,55 +1876,58 @@ html.is-ready .brand-dot {
   margin-bottom: var(--space-l);
 }
 
-/* Vertical stack with calm air between steps (mobile-first). */
+/* Scroll-drawn timeline: a single connected column. A hairline rail runs down
+   the left through one node per step; initProcessTimeline draws an accent fill
+   down it on scroll and lights each node as the line reaches it. Without JS /
+   under reduced motion the steps read complete (accent nodes + numbers, a
+   static rail). */
 .about__steps {
-  position: relative; /* anchor for the desktop column divider */
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-l);
-  max-width: 56ch;
+  max-width: 58ch;
+  --node: 11px;
+  --rail-x: 5px; /* shared x of the rail + nodes */
 }
 
-/* Desktop: two columns filling the full width (drops the 56ch cap, closing the
-   void on the right). Column flow → 01/02 in the left column, 03/04 in the
-   right. Generous column-gap; the calm row-gap (--space-l) is unchanged.
-   align-items:start so 01 and 03 top-align. Reveal contract is untouched —
-   the steps still cascade via [data-reveal-stagger], just reflowed. */
-@media (min-width: 58rem) {
-  .about__steps {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(2, auto);
-    grid-auto-flow: column;
-    column-gap: var(--space-2xl);
-    row-gap: var(--space-l);
-    align-items: start;
-    max-width: none;
-  }
-
-  /* Thin vertical hairline running down the centre of the column-gap (the two
-     1fr columns make the grid centre the gap centre). Absolute, so it adds no
-     column and never shifts the layout. Desktop only — absent on the mobile
-     stacked list. */
-  .about__steps::before {
-    content: "";
-    position: absolute;
-    inset-block: 0;
-    left: 50%;
-    width: 1px;
-    background: var(--line);
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
+/* Static fallback rail — only when JS hasn't taken over. */
+.about__steps:not(.is-animated)::before {
+  content: "";
+  position: absolute;
+  left: var(--rail-x);
+  top: 0.7em;
+  bottom: 0.7em;
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: var(--line);
+  pointer-events: none;
 }
 
-/* Mono accent number (the .eyebrow__index / pricing__letter voice) at left,
-   title + line at right — baseline-aligned so the number sits with the title. */
 .about__step {
+  position: relative;
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: var(--space-m);
+  column-gap: var(--space-s);
   align-items: baseline;
+  padding-left: 2.3rem; /* clear the rail + node */
+}
+
+/* The node on the rail. JS sets its `top` to the number's centre. Default
+   (no-JS) state is the lit accent dot. */
+.about__step-dot {
+  position: absolute;
+  left: var(--rail-x);
+  top: 0.7em;
+  width: var(--node);
+  height: var(--node);
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background-color: var(--accent);
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  transition: background-color 0.35s var(--ease-out),
+    border-color 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out);
 }
 
 .about__step-num {
@@ -1931,6 +1935,121 @@ html.is-ready .brand-dot {
   font-size: var(--step-1);
   letter-spacing: var(--tracking-label);
   color: var(--accent);
+  transition: color 0.35s var(--ease-out);
+}
+
+/* Animated state (JS present): nodes + numbers start muted, then light up as
+   the rail fill reaches each (.is-active toggled per step by the scrub). */
+.about__steps.is-animated .about__step-dot {
+  border-color: var(--line-strong);
+  background-color: var(--bg);
+}
+
+.about__steps.is-animated .about__step-num {
+  color: var(--text-muted);
+}
+
+.about__steps.is-animated .about__step.is-active .about__step-dot {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  box-shadow: 0 0 0 4px rgba(200, 100, 60, 0.12),
+    0 0 14px rgba(200, 100, 60, 0.55);
+}
+
+.about__steps.is-animated .about__step.is-active .about__step-num {
+  color: var(--accent);
+}
+
+/* Rail track + accent fill — created + positioned by initProcessTimeline. */
+.about__rail {
+  position: absolute;
+  left: var(--rail-x);
+  width: 1.5px;
+  transform: translateX(-50%);
+  background: var(--line);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.about__rail-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: top;
+}
+
+/* Keep the timeline + label above the background. */
+.about__process-label,
+.about__steps {
+  position: relative;
+  z-index: 1;
+}
+
+/* Step text is hidden until the rail draw reaches its node (initProcessTimeline
+   reveals it). Only when JS + motion are on; reduced-motion / no-JS show it. */
+html.is-ready [data-step-reveal] {
+  opacity: 0;
+}
+
+/* Full-bleed atmospheric background (Higgsfield) — a wide image composed dark on
+   the left (under the timeline) and smoke + warm glow on the right. Spans the
+   whole viewport width behind the section; a left scrim guarantees text
+   legibility, top/bottom mask fades melt it into the section. Hidden on mobile. */
+.about__process-bg {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .about__process-bg {
+    display: block;
+    position: absolute;
+    top: -10vh;
+    bottom: -10vh;
+    left: calc(50% - 50vw); /* full-bleed: span the whole viewport width */
+    width: 100vw;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .about__process-bg img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.9;
+    /* Top/bottom fade into the section so there are no hard horizontal edges. */
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 14%,
+      #000 86%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0%,
+      #000 14%,
+      #000 86%,
+      transparent 100%
+    );
+  }
+
+  /* Left scrim: ease the left half back to the page colour so the timeline text
+     always sits on clean dark, and the background blends seamlessly into the
+     page on the left edge. */
+  .about__process-bg::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      var(--bg) 0%,
+      rgba(13, 13, 15, 0.85) 30%,
+      transparent 55%
+    );
+    pointer-events: none;
+  }
 }
 
 .about__step-body {

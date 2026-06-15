@@ -881,20 +881,17 @@
           </div>
         </div>
 
-        <!-- Process — the ONE stagger group in this section; each step cascades
-             in (same calm timing as the Studio facts row). -->
+        <!-- Process — a scroll-drawn timeline: a hairline draws down through the
+             four steps and each node lights up as the line reaches it (rail +
+             fill + activation handled in initProcessTimeline). Each step still
+             reveals (fade+rise) on its own. -->
         <div class="about__process">
           <p class="eyebrow about__process-label" data-reveal>/ How I work</p>
-          <ol
-            class="about__steps"
-            role="list"
-            data-reveal-stagger
-            data-reveal-duration="1.3"
-            data-reveal-gap="0.32"
-          >
-            <li class="about__step" data-reveal>
+          <ol class="about__steps" role="list">
+            <li class="about__step">
+              <span class="about__step-dot" aria-hidden="true"></span>
               <p class="about__step-num" aria-hidden="true">01</p>
-              <div class="about__step-body">
+              <div class="about__step-body" data-step-reveal>
                 <h3 class="about__step-title">Discovery</h3>
                 <p class="about__step-text">
                   We talk about what you're making, who it's for, and what the
@@ -902,9 +899,10 @@
                 </p>
               </div>
             </li>
-            <li class="about__step" data-reveal>
+            <li class="about__step">
+              <span class="about__step-dot" aria-hidden="true"></span>
               <p class="about__step-num" aria-hidden="true">02</p>
-              <div class="about__step-body">
+              <div class="about__step-body" data-step-reveal>
                 <h3 class="about__step-title">Design</h3>
                 <p class="about__step-text">
                   I build the direction in code, not static mockups. You see real
@@ -912,9 +910,10 @@
                 </p>
               </div>
             </li>
-            <li class="about__step" data-reveal>
+            <li class="about__step">
+              <span class="about__step-dot" aria-hidden="true"></span>
               <p class="about__step-num" aria-hidden="true">03</p>
-              <div class="about__step-body">
+              <div class="about__step-body" data-step-reveal>
                 <h3 class="about__step-title">Build</h3>
                 <p class="about__step-text">
                   Hand-coded, <span class="accent">no templates</span>. You follow along; I commit in small
@@ -922,9 +921,10 @@
                 </p>
               </div>
             </li>
-            <li class="about__step" data-reveal>
+            <li class="about__step">
+              <span class="about__step-dot" aria-hidden="true"></span>
               <p class="about__step-num" aria-hidden="true">04</p>
-              <div class="about__step-body">
+              <div class="about__step-body" data-step-reveal>
                 <h3 class="about__step-title">Launch</h3>
                 <p class="about__step-text">
                   Deployed, live, and handed over. I'm still here afterward.
@@ -932,6 +932,21 @@
               </div>
             </li>
           </ol>
+
+          <!-- Right-side atmospheric background (Higgsfield): dark smoke + warm
+               embers. Full-bleeds off the right/top/bottom and fades on its left
+               into the page, so it reads as a background not a panel. Decorative;
+               hidden on mobile. -->
+          <div class="about__process-bg" aria-hidden="true">
+            <img
+              src="/assets/img/about-process.jpg?v=2"
+              alt=""
+              width="2520"
+              height="1080"
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
         </div>
       </div>
     </section>
