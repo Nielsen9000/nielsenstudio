@@ -31,22 +31,42 @@ export async function initFigure3D({ reducedMotion }) {
   if (reducedMotion || !hasWebGL()) return;
   if (window.matchMedia("(max-width: 58rem)").matches) return; // hidden on mobile
 
-  let THREE, RoomEnvironment;
-  try {
-    THREE = await import("three");
-    ({ RoomEnvironment } = await import(
-      "three/addons/environments/RoomEnvironment.js"
-    ));
-  } catch (err) {
-    console.warn("Three.js failed to load — About figure skipped.", err);
-    return;
-  }
+  // Lazy-init: don't import Three or build the scene during the hero experience.
+  // Wait until the About section is approaching the viewport, then boot once.
+  // (The mount itself is display:none until ready, so observe the visible
+  // section, not the mount.)
+  let booted = false;
+  const boot = async () => {
+    if (booted) return;
+    booted = true;
+    let THREE, RoomEnvironment;
+    try {
+      THREE = await import("three");
+      ({ RoomEnvironment } = await import(
+        "three/addons/environments/RoomEnvironment.js"
+      ));
+    } catch (err) {
+      console.warn("Three.js failed to load — About figure skipped.", err);
+      return;
+    }
+    try {
+      startFigure(mount, THREE, RoomEnvironment);
+    } catch (err) {
+      console.warn("About figure failed to start — skipped.", err);
+    }
+  };
 
-  try {
-    startFigure(mount, THREE, RoomEnvironment);
-  } catch (err) {
-    console.warn("About figure failed to start — skipped.", err);
-  }
+  const trigger = document.querySelector("#about") || mount;
+  const io = new IntersectionObserver(
+    (entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        io.disconnect();
+        boot();
+      }
+    },
+    { rootMargin: "0px 0px 500px 0px" } // start ~half a screen early
+  );
+  io.observe(trigger);
 }
 
 /** Cheap WebGL capability probe (same contract as hero3d.js). */

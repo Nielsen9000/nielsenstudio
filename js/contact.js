@@ -7,6 +7,7 @@
 
 export function initContact() {
   initEmail(); // reconstruct the obfuscated address — independent of the form
+  initLocalTime(); // live "available · Aalborg time" signal
 
   const form = document.querySelector("[data-contact-form]");
   if (!form) return; // contact section not on this page
@@ -75,6 +76,30 @@ function setState(form, status, state) {
     error: "Something went wrong. Please email hello@nielsen.studio.",
   };
   status.textContent = messages[state] ?? "";
+}
+
+/**
+ * Live local time in Aalborg (Europe/Copenhagen), next to the "open for
+ * projects" signal — so the contact section reads like a real person at a desk,
+ * not a static page. Updates every half-minute; no-op if the element is absent.
+ */
+function initLocalTime() {
+  const el = document.querySelector("[data-local-time]");
+  if (!el) return;
+  let fmt;
+  try {
+    fmt = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Europe/Copenhagen",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+  } catch {
+    return; // Intl/timezone unsupported — leave the placeholder
+  }
+  const tick = () => (el.textContent = fmt.format(new Date()));
+  tick();
+  window.setInterval(tick, 30000);
 }
 
 /**

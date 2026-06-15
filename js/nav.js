@@ -58,6 +58,42 @@ export function initNav() {
 }
 
 /**
+ * Mobile menu: the hamburger toggles a full-screen overlay of section links.
+ * Opening locks page scroll and moves focus into the menu; a link, Escape, or
+ * tapping the toggle again closes it and returns focus. No-ops if the markup
+ * isn't present (e.g. desktop-only builds).
+ */
+export function initMobileMenu() {
+  const toggle = document.querySelector("[data-nav-toggle]");
+  const menu = document.querySelector("[data-mobile-menu]");
+  if (!toggle || !menu) return;
+
+  const links = menu.querySelectorAll("a");
+  const root = document.documentElement;
+  let open = false;
+
+  const setOpen = (next) => {
+    open = next;
+    toggle.setAttribute("aria-expanded", String(next));
+    toggle.setAttribute("aria-label", next ? "Close menu" : "Open menu");
+    menu.setAttribute("aria-hidden", String(!next));
+    menu.classList.toggle("is-open", next);
+    root.classList.toggle("menu-open", next); // CSS locks scroll
+    if (next) {
+      links[0]?.focus();
+    } else {
+      toggle.focus();
+    }
+  };
+
+  toggle.addEventListener("click", () => setOpen(!open));
+  links.forEach((l) => l.addEventListener("click", () => setOpen(false)));
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && open) setOpen(false);
+  });
+}
+
+/**
  * Header scroll state: toggle .is-scrolled so the bar goes from invisible
  * (clean over the hero) to a frosted-glass strip. We watch the hero itself with
  * an IntersectionObserver — the header stays fully transparent for the whole

@@ -15,7 +15,7 @@ import { initCursor } from "./cursor.js";
 import { initMagnetic } from "./magnetic.js";
 import { initContact } from "./contact.js";
 import { initMediaFallback, initBackgroundVideos } from "./media.js";
-import { initNav, initHeader } from "./nav.js";
+import { initNav, initHeader, initMobileMenu } from "./nav.js";
 import { initLightbox } from "./lightbox.js";
 
 /* Single source of truth for "may we animate?".
@@ -46,6 +46,7 @@ function boot() {
   initLightbox(); // click a document cover to enlarge it (motion-independent)
   initNav(); // scroll-spy: highlight the current section's nav link
   initHeader(); // frosted-glass header once the page scrolls past the top
+  initMobileMenu(); // hamburger → full-screen menu on small screens
   initAnimations({ reducedMotion: prefersReducedMotion, introReady });
   initCaseFilm({ reducedMotion: prefersReducedMotion }); // pinned NAS case film
   initHero3D({ reducedMotion: prefersReducedMotion });

@@ -101,7 +101,31 @@
       <span class="site-nav__divider" aria-hidden="true" data-reveal></span>
       <a class="btn btn--ghost" href="#contact" data-magnetic data-reveal>Contact</a>
     </nav>
+
+    <!-- Mobile menu toggle — shown only ≤48rem (CSS); drives .mobile-menu. -->
+    <button
+      class="nav-toggle"
+      type="button"
+      data-nav-toggle
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+    >
+      <span class="nav-toggle__bar"></span>
+      <span class="nav-toggle__bar"></span>
+    </button>
   </header>
+
+  <!-- Full-screen mobile menu (initMobileMenu) — links scroll to each section
+       and close it. aria-hidden until opened. -->
+  <div class="mobile-menu" id="mobile-menu" data-mobile-menu aria-hidden="true">
+    <nav class="mobile-menu__nav" aria-label="Mobile">
+      <a class="mobile-menu__link" href="#work">Work</a>
+      <a class="mobile-menu__link" href="#services">Services</a>
+      <a class="mobile-menu__link" href="#about">About</a>
+      <a class="mobile-menu__link" href="#contact">Contact</a>
+    </nav>
+  </div>
 
   <main id="main">
     <span id="top"></span>
@@ -204,8 +228,8 @@
         >
           <!-- H.264 first: it's hardware-decoded almost everywhere, so the loop
                stays smooth. VP9/webm is the lighter-weight fallback. -->
-          <source src="/assets/video/studio-bg.mp4?v=4" type="video/mp4" />
-          <source src="/assets/video/studio-bg.webm?v=4" type="video/webm" />
+          <source src="/assets/video/studio-bg.mp4?v=5" type="video/mp4" />
+          <source src="/assets/video/studio-bg.webm?v=5" type="video/webm" />
         </video>
         <div class="intro__overlay"></div>
         <!-- Mirror of the hero's bottom fade: the Studio smoke starts from pure
@@ -1037,10 +1061,36 @@
               </button>
               <p class="contact__status" data-form-status aria-live="polite"></p>
             </div>
+
+            <!-- Success send-off: the fields collapse and this confirmation
+                 takes over with a drawn checkmark (shown via [data-state]). -->
+            <div class="contact__success" aria-hidden="true">
+              <svg class="contact__check" viewBox="0 0 52 52" aria-hidden="true">
+                <circle class="contact__check-ring" cx="26" cy="26" r="24" fill="none" />
+                <path class="contact__check-tick" fill="none" d="M14 27l8 8 16-17" />
+              </svg>
+              <p class="contact__success-title">Message sent.</p>
+              <p class="contact__success-text">
+                Thanks — I'll get back to you shortly.
+              </p>
+            </div>
           </form>
 
           <!-- ---- Details (right) ------------------------------------------ -->
           <aside class="contact__details" data-reveal-stagger>
+            <!-- Live "alive" signal: a pulsing dot + Aalborg local time, updated
+                 by initLocalTime so it reads like a real person at a desk. -->
+            <div class="contact__detail" data-reveal>
+              <p class="contact__detail-label">Availability</p>
+              <p class="contact__avail">
+                <span class="contact__avail-dot" aria-hidden="true"></span>
+                Open for new projects
+              </p>
+              <p class="contact__avail-time">
+                <span data-local-time>—:—</span> · local time in Aalborg
+              </p>
+            </div>
+
             <div class="contact__detail" data-reveal>
               <p class="contact__detail-label">Direct</p>
               <div class="contact__email-row">

@@ -232,18 +232,129 @@ html.is-ready .brand-dot {
   transform: translateX(4px);
 }
 
-/* Collapse nav links on small screens; brand + CTA remain (menu added later).*/
+/* Small screens: the inline nav is replaced by a hamburger + full-screen menu. */
 @media (max-width: 48rem) {
   /* The hero text falls back to the plain gutter here, so match the logo to it. */
   .site-header {
     padding-inline: var(--gutter);
   }
   .site-nav {
-    gap: var(--space-s);
-  }
-  .site-nav__link,
-  .site-nav__divider {
     display: none;
+  }
+  .nav-toggle {
+    display: flex;
+  }
+}
+
+/* --- Hamburger toggle (mobile only) ------------------------------------- */
+.nav-toggle {
+  display: none; /* shown ≤48rem via the media query above */
+  position: relative;
+  z-index: 1; /* above the header glow */
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.nav-toggle__bar {
+  width: 24px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--text);
+  transition: transform var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+
+/* Open → the two bars cross into an X. */
+html.menu-open .nav-toggle__bar:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+html.menu-open .nav-toggle__bar:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+/* --- Full-screen mobile menu ------------------------------------------- */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 90; /* under the header (100) so the toggle stays tappable */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bg);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--dur-base) var(--ease-out),
+    visibility var(--dur-base) var(--ease-out);
+}
+
+.mobile-menu.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mobile-menu__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+  text-align: center;
+}
+
+.mobile-menu__link {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  color: var(--text);
+  /* Each link eases up + in when the menu opens (staggered below). */
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.4s var(--ease-out), transform 0.4s var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.mobile-menu.is-open .mobile-menu__link {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.mobile-menu.is-open .mobile-menu__link:nth-child(2) {
+  transition-delay: 0.06s;
+}
+.mobile-menu.is-open .mobile-menu__link:nth-child(3) {
+  transition-delay: 0.12s;
+}
+.mobile-menu.is-open .mobile-menu__link:nth-child(4) {
+  transition-delay: 0.18s;
+}
+
+.mobile-menu__link:hover,
+.mobile-menu__link:focus-visible {
+  color: var(--accent);
+}
+
+/* Lock page scroll while the menu is open. */
+html.menu-open {
+  overflow: hidden;
+}
+
+/* Never let the menu interfere on desktop. */
+@media (min-width: 48.01rem) {
+  .mobile-menu {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-menu__link {
+    transition: color var(--dur-fast) var(--ease-out);
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -2299,6 +2410,151 @@ html.is-ready [data-step-reveal] {
 .contact__detail-value {
   font-size: var(--step-0);
   color: var(--text);
+}
+
+/* Availability — a pulsing accent dot reads as "live", with the Aalborg time
+   beneath it (initLocalTime). */
+.contact__avail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--step-0);
+  color: var(--text);
+}
+
+.contact__avail-dot {
+  position: relative;
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--accent);
+}
+
+.contact__avail-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background-color: var(--accent);
+  animation: contact-pulse 2.4s var(--ease-out) infinite;
+}
+
+@keyframes contact-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70%,
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+.contact__avail-time {
+  margin-top: var(--space-3xs);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}
+
+.contact__avail-time [data-local-time] {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Success send-off --------------------------------------------------- */
+.contact__success {
+  display: none;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2xs);
+}
+
+/* On success: collapse the fields + actions, reveal the confirmation. */
+[data-contact-form][data-state="success"] .contact__field,
+[data-contact-form][data-state="success"] .contact__actions {
+  display: none;
+}
+
+[data-contact-form][data-state="success"] .contact__success {
+  display: flex;
+  animation: contact-success-in 0.6s var(--ease-out) both;
+}
+
+@keyframes contact-success-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.contact__check {
+  width: 54px;
+  height: 54px;
+  margin-bottom: var(--space-xs);
+}
+
+.contact__check-ring {
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-dasharray: 151;
+  stroke-dashoffset: 151;
+}
+
+.contact__check-tick {
+  stroke: var(--accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+}
+
+[data-contact-form][data-state="success"] .contact__check-ring {
+  animation: contact-draw 0.6s var(--ease-out) forwards;
+}
+
+[data-contact-form][data-state="success"] .contact__check-tick {
+  animation: contact-draw 0.4s var(--ease-out) 0.45s forwards;
+}
+
+@keyframes contact-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.contact__success-title {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  color: var(--text);
+}
+
+.contact__success-text {
+  font-size: var(--step-0);
+  color: var(--text-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact__avail-dot::after {
+    animation: none;
+  }
+  /* Show the checkmark fully, no drawing. */
+  .contact__check-ring,
+  .contact__check-tick {
+    stroke-dashoffset: 0;
+  }
+  [data-contact-form][data-state="success"] .contact__check-ring,
+  [data-contact-form][data-state="success"] .contact__check-tick {
+    animation: none;
+  }
 }
 
 .contact__email-row {
