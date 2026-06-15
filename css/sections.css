@@ -1614,12 +1614,11 @@ html.menu-open {
    below the bar with air to spare — in the same band as the Studio/Work/About
    sections that already clear it. Bottom keeps the tightened rhythm. */
 .services.section {
-  /* The top padding reserves the fixed header's height + --space-l of air, so an
-     anchor jump to #services clears the bar on its own while landing the heading
-     a bit higher in the viewport (so the card CTAs stay on the fold). No extra
-     scroll-margin-top — that pushed the landing too far down. Bottom keeps the
-     tightened rhythm. */
-  padding-block: calc(var(--header-h) + var(--space-l)) var(--space-2xl);
+  /* Just rhythm padding now — the header clearance for #services anchor jumps
+     lives in html { scroll-padding-top }, so the landing is unchanged (heading
+     still ~--space-l below the bar) while the natural Work→Services gap no longer
+     carries the header's height. Bottom keeps the tightened rhythm. */
+  padding-block: var(--space-l) var(--space-2xl);
 }
 
 .services .section-head {
@@ -1860,8 +1859,9 @@ html.menu-open {
   position: relative;
   /* Match the other studio sections' rhythm (Services/Contact) instead of the
      default --space-3xl on both sides, which left About floating with more air
-     than its neighbours. Header-cleared top also lands #about cleanly. */
-  padding-block: calc(var(--header-h) + var(--space-l)) var(--space-2xl);
+     than its neighbours. #about anchor clearance is handled by
+     html { scroll-padding-top }, so the top is pure rhythm. */
+  padding-block: var(--space-l) var(--space-2xl);
 }
 
 .about.section::before {
@@ -2196,9 +2196,9 @@ html.is-ready [data-step-reveal] {
    the same quiet language as the rest of the site.
    ========================================================================== */
 
-/* Same header-clearance + bottom rhythm as Services. */
+/* Same rhythm as Services; #contact anchor clearance via scroll-padding-top. */
 .contact.section {
-  padding-block: calc(var(--header-h) + var(--space-l)) var(--space-2xl);
+  padding-block: var(--space-l) var(--space-2xl);
 }
 
 /* Tighten the heading→form gap to match Services (the base .section-head's

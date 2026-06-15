@@ -23,6 +23,12 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* Anchor-jump clearance for the fixed header lives HERE, not in each section's
+     top padding — so it offsets only where the browser lands on #work/#services/
+     etc., and never inflates the natural scroll gaps between sections. The
+     sections then carry just their own rhythm padding (see .services/.about/
+     .contact). --header-h resolves from tokens.css at use time (order-independent). */
+  scroll-padding-top: var(--header-h);
 }
 
 body {
