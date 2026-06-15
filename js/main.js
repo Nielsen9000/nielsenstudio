@@ -9,6 +9,7 @@ import { initPreloader } from "./preloader.js";
 import { initAnimations } from "./animations.js";
 import { initCaseFilm } from "./casefilm.js";
 import { initHero3D } from "./hero3d.js";
+import { initFigure3D } from "./figure3d.js";
 import { initMagnetic } from "./magnetic.js";
 import { initContact } from "./contact.js";
 import { initMediaFallback, initBackgroundVideos } from "./media.js";
@@ -46,6 +47,7 @@ function boot() {
   initAnimations({ reducedMotion: prefersReducedMotion, introReady });
   initCaseFilm({ reducedMotion: prefersReducedMotion }); // pinned NAS case film
   initHero3D({ reducedMotion: prefersReducedMotion });
+  initFigure3D({ reducedMotion: prefersReducedMotion }); // posable About figure
   initMagnetic({ reducedMotion: prefersReducedMotion });
   initContact();
 }

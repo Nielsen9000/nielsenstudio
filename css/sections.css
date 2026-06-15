@@ -1709,6 +1709,79 @@ html.is-ready .brand-dot {
   color: var(--text);
 }
 
+/* --- Posable figure (right column of the About top) -------------------- */
+/* Single column by default; two columns once there's room. The figure only
+   appears when JS mounts its canvas (data-ready) on a capable desktop —
+   otherwise the row collapses to just the intro. */
+.about__top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-l);
+}
+
+/* Two columns ONLY when the figure actually mounted (data-ready). If JS skips it
+   (reduced motion / no-WebGL), the row stays a single column — the original
+   left-aligned intro, no empty gutter. */
+@media (min-width: 58rem) {
+  .about__top:has(.about__figure[data-ready]) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+}
+
+.about__figure {
+  display: none; /* shown only when the canvas is live (below) */
+}
+
+@media (min-width: 58rem) {
+  .about__figure[data-ready] {
+    display: block;
+    position: relative;
+    height: min(58vh, 480px);
+    touch-action: pan-y; /* a drag never hijacks page scroll */
+  }
+  .about__figure.is-grabbable {
+    cursor: grab;
+  }
+  .about__figure.is-grabbing {
+    cursor: grabbing;
+  }
+}
+
+.about__figure > canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* Mono "Grab a limb" cue, bottom-left of the stage; fades while you hold. */
+.about__figure-hint {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  display: none;
+  align-items: center;
+  gap: var(--space-2xs);
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  color: var(--text-muted);
+  pointer-events: none;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.about__figure[data-ready] .about__figure-hint {
+  display: flex;
+}
+
+.about__figure.is-grabbing .about__figure-hint {
+  opacity: 0;
+}
+
 /* --- Process ----------------------------------------------------------- */
 .about__process {
   margin-top: var(--space-2xl);

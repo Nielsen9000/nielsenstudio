@@ -847,25 +847,38 @@
          [data-reveal-stagger] group on the short process list. -->
     <section class="section about" id="about" aria-labelledby="about-head">
       <div class="container">
-        <!-- Opening block — no stagger group (Studio pattern): each element
-             reveals on its own as it scrolls in. -->
-        <div class="about__intro">
-          <p class="eyebrow" data-reveal>
-            <span class="eyebrow__index">05</span> / About
-          </p>
-          <h2 id="about-head" class="about__statement" data-reveal-wipe>
-            You work with <span class="accent">me</span>.
-          </h2>
-          <div class="about__lead">
-            <p data-reveal-wipe>
-              I'm Simon — a designer and developer based in Aalborg. I started
-              Nielsen Studio after working with clients who wanted something more
-              considered than templates.
+        <!-- Two-column top: the intro on the left, a posable Three.js figure on
+             the right (filling what was dead space). A sibling to the hero
+             object — same material — literally illustrating "you work with me". -->
+        <div class="about__top">
+          <!-- Opening block — no stagger group (Studio pattern): each element
+               reveals on its own as it scrolls in. -->
+          <div class="about__intro">
+            <p class="eyebrow" data-reveal>
+              <span class="eyebrow__index">05</span> / About
             </p>
-            <p data-reveal-wipe>
-              I take on a small number of projects at a time. You work with me,
-              not a team of account managers.
-            </p>
+            <h2 id="about-head" class="about__statement" data-reveal-wipe>
+              You work with <span class="accent">me</span>.
+            </h2>
+            <div class="about__lead">
+              <p data-reveal-wipe>
+                I'm Simon — a designer and developer based in Aalborg. I started
+                Nielsen Studio after working with clients who wanted something more
+                considered than templates.
+              </p>
+              <p data-reveal-wipe>
+                I take on a small number of projects at a time. You work with me,
+                not a team of account managers.
+              </p>
+            </div>
+          </div>
+
+          <!-- Figure mount. JS appends a <canvas> on capable desktops; on mobile
+               / reduced-motion / no-WebGL it stays empty (no fallback art needed,
+               the layout just collapses to one column). The hint is hidden until
+               the canvas is live (see CSS). -->
+          <div class="about__figure" data-figure-canvas aria-hidden="true">
+            <p class="about__figure-hint" data-figure-hint>Grab a limb</p>
           </div>
         </div>
 
