@@ -7,6 +7,7 @@
   "scripts": {
     "serve": "serve -l 5000",
     "shoot": "node scripts/shoot.mjs",
+    "favicons": "node scripts/favicons.mjs",
     "lh": "lighthouse http://localhost:5000 --preset=desktop --output=html --output-path=./reports/lighthouse.html --chrome-flags=\"--headless\" --quiet"
   },
   "devDependencies": {

@@ -53,11 +53,17 @@ Keep orange restrained — a signal, not wallpaper. Never pure black or white.
 | --- | --- | --- |
 | `og-default.png` | 1200×630 | Default share image in the studio palette. Referenced in `index.html`. |
 
-### Favicon — `assets/favicon/`
+### Favicon — site root (`/`)
+Generated from the N monogram by `node scripts/favicons.mjs` — solid `--bg` tile,
+glyph at ~74% of the tile so it reads at 16 px. Don't hand-edit; re-run the script.
+
 | File | Dimensions | Notes |
 | --- | --- | --- |
-| `favicon.svg` | scalable | Primary, in palette. |
-| `favicon.ico` | 32×32 (multi-size ok) | Legacy fallback. |
+| `favicon.svg` | scalable | Primary for modern browsers. |
+| `favicon.ico` | 16/32/48 (PNG entries) | Legacy fallback + Google Search. |
+| `favicon-48x48.png` | 48×48 | Google's minimum search-result size. |
+| `favicon-96x96.png` | 96×96 | Linked in `<head>`. |
+| `favicon-192x192.png` | 192×192 | Android / Chrome. |
 | `apple-touch-icon.png` | 180×180 | iOS home screen. |
 
 ### Texture (optional) — `assets/img/`
